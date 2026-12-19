@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let’s learn new words!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka per un tocco amichevole -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #ffffff 100%);
+            min-height: 100vh;
+        }
+        h1, .font-friendly {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+        }
+        /* Animazione per lo sblocco della cartella */
+        @keyframes unlockPop {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.06) rotate(-1.5deg); box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.35); }
+            70% { transform: scale(0.98) rotate(1deg); }
+            100% { transform: scale(1) rotate(0); }
+        }
+        .animate-unlock {
+            animation: unlockPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        /* Animazione leggera di entrata per il pannello app */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-panel {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
+        /* Animazione shake per password errata */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+        /* Animazione bandiera UK che sventola */
+        @keyframes waveFlag {
+            0%, 100% { transform: rotate(-4deg) skewY(0deg); }
+            25% { transform: rotate(3deg) skewY(-2deg); }
+            50% { transform: rotate(-2deg) skewY(2deg); }
+            75% { transform: rotate(4deg) skewY(-1deg); }
+        }
+        .uk-flag-wave {
+            transform-origin: left center;
+            animation: waveFlag 2.6s ease-in-out infinite;
+        }
+        .uk-flag-wave-right {
+            transform-origin: right center;
+            animation: waveFlag 2.6s ease-in-out infinite reverse;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-sky-200 selection:text-sky-900">
+
+    <!-- Barra superiore fissa: Timer (sinistra) & Area docente (destra) -->
+    <div class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-sky-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+            <!-- Timer in alto a sinistra -->
+            <div id="timer-widget" class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs sm:text-sm font-semibold shadow-sm" aria-live="polite">
+                <span id="timer-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                <svg class="w-4 h-4 text-sky-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <span id="timer-label" class="text-slate-600 hidden sm:inline">Timer cartella:</span>
+                <span id="timer-display" class="font-mono text-sm sm:text-base font-bold text-sky-700">00:00</span>
+                <span id="timer-mode-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-sky-200 text-sky-600">In attesa</span>
+            </div>
+
+            <!-- Pulsante Area docente in alto a destra -->
+            <button id="teacher-area-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+                <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+                Area docente
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenitore Principale -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+
+        <!-- Intestazione -->
+        <header class="text-center mb-10 sm:mb-12">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-sky-200 text-sky-600 text-sm font-medium shadow-sm mb-4">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                </svg>
+                Attività di inglese interattive
+            </div>
+            <div class="flex items-center justify-center gap-3 sm:gap-5 mb-3">
+                <!-- Bandiera Regno Unito sinistra -->
+                <svg class="uk-flag-wave w-9 h-6 sm:w-12 sm:h-8 rounded-md shadow-sm border border-sky-100 shrink-0" viewBox="0 0 60 30" aria-hidden="true">
+                    <clipPath id="uk-clip-left"><rect width="60" height="30" rx="3"/></clipPath>
+                    <g clip-path="url(#uk-clip-left)">
+                        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.5"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                    </g>
+                </svg>
+
+                <h1 class="text-3xl sm:text-5xl font-bold text-sky-600 tracking-tight">
+                    Let’s learn new words!
+                </h1>
+
+                <!-- Bandiera Regno Unito destra -->
+                <svg class="uk-flag-wave-right w-9 h-6 sm:w-12 sm:h-8 rounded-md shadow-sm border border-sky-100 shrink-0" viewBox="0 0 60 30" aria-hidden="true">
+                    <clipPath id="uk-clip-right"><rect width="60" height="30" rx="3"/></clipPath>
+                    <g clip-path="url(#uk-clip-right)">
+                        <path d="M0,0 v30 h60 v-30 z" fill="#012169"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                        <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="3.5"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+                        <path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/>
+                    </g>
+                </svg>
+            </div>
+            <p class="text-slate-500 text-base sm:text-lg max-w-xl mx-auto">
+                Completa ogni gioco per sbloccare il successivo!
+            </p>
+
+            <!-- Barra di avanzamento -->
+            <div class="mt-7 max-w-md mx-auto bg-white/90 rounded-2xl p-4 shadow-sm border border-sky-100">
+                <div class="flex items-center justify-between text-xs font-semibold text-sky-700 mb-2">
+                    <span>Progresso attività</span>
+                    <span id="progress-label">0/3 completate</span>
+                </div>
+                <div class="w-full bg-sky-100 rounded-full h-3 overflow-hidden">
+                    <div id="progress-bar" class="bg-sky-500 h-3 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Sezione rettangolare dati studente -->
+        <section id="student-info-section" aria-label="Dati studente" class="mb-8 bg-white/95 rounded-2xl border-2 border-sky-200 shadow-sm p-5 sm:p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <div>
+                    <label for="input-name-surname" class="block text-xs font-bold uppercase tracking-wider text-sky-700 mb-1.5">
+                        NAME AND SURNAME
+                    </label>
+                    <input
+                        id="input-name-surname"
+                        type="text"
+                        placeholder=""
+                        autocomplete="name"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-sky-50/40 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 focus:bg-white transition-colors"
+                    />
+                </div>
+                <div>
+                    <label for="input-class" class="block text-xs font-bold uppercase tracking-wider text-sky-700 mb-1.5">
+                        CLASS
+                    </label>
+                    <input
+                        id="input-class"
+                        type="text"
+                        placeholder=""
+                        autocomplete="off"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-sky-50/40 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 focus:bg-white transition-colors"
+                    />
+                </div>
+                <div>
+                    <label for="input-date" class="block text-xs font-bold uppercase tracking-wider text-sky-700 mb-1.5">
+                        DATE
+                    </label>
+                    <input
+                        id="input-date"
+                        type="date"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-sky-50/40 text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 focus:bg-white transition-colors"
+                    />
+                </div>
+            </div>
+        </section>
+
+        <!-- Sezione Cartelle (Grid 3 colonne responsive) -->
+        <section id="folders-section" aria-label="Cartelle delle attività">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
+                <!-- Le cartelle vengono generate dinamicamente via JavaScript -->
+            </div>
+        </section>
+
+        <!-- Messaggio finale di congratulazioni (visibile quando 3/3 completate) -->
+        <section id="final-congrats" class="hidden mt-10 bg-white rounded-3xl p-8 border-2 border-sky-200 shadow-lg text-center animate-panel">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-sky-100 flex items-center justify-center text-sky-500">
+                <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                </svg>
+            </div>
+            <h2 class="font-friendly text-3xl font-bold text-sky-600 mb-2">Great! 🎉</h2>
+            <p class="text-slate-600 max-w-lg mx-auto">
+                Hai completato tutte e tre le cartelle (<span class="font-semibold text-sky-600">Colorful!</span>, <span class="font-semibold text-sky-600">Delicious!</span> e <span class="font-semibold text-sky-600">Smart!</span>) e imparato tante nuove parole!
+            </p>
+        </section>
+
+        <!-- Sezione Aperta della Cartella (Iframe App) -->
+        <section id="app-viewer" class="hidden mt-6 animate-panel">
+            <div class="bg-white rounded-3xl shadow-xl border border-sky-100 overflow-hidden">
+                <!-- Barra superiore della finestra -->
+                <div class="flex flex-wrap items-center justify-between gap-4 px-5 sm:px-6 py-4 bg-sky-50/80 border-b border-sky-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-500 text-white flex items-center justify-center font-friendly font-bold text-lg shadow-sm" id="viewer-number">
+                            1
+                        </div>
+                        <div>
+                            <h2 id="viewer-title" class="font-friendly text-xl font-bold text-slate-800 leading-tight">Colorful!</h2>
+                            <p class="text-xs text-slate-500">Completa l'intero gioco qui sotto per sbloccare il premio</p>
+                        </div>
+                    </div>
+                    <button id="close-folder-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        Chiudi cartella
+                    </button>
+                </div>
+
+                <!-- Contenitore Iframe -->
+                <div class="p-3 sm:p-5 bg-white">
+                    <div id="iframe-container" class="w-full rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 min-h-[500px]">
+                        <!-- L'iframe viene inserito qui dinamicamente -->
+                    </div>
+                </div>
+
+                <!-- Pannello di completamento automatico e password -->
+                <div class="px-5 sm:px-6 py-5 bg-sky-50/50 border-t border-sky-100 flex flex-col items-center text-center">
+                    <div id="waiting-status" class="w-full max-w-2xl bg-white/90 rounded-2xl px-4 py-3 border border-sky-100 text-xs sm:text-sm text-slate-600 flex items-start sm:items-center gap-3 text-left">
+                        <div class="w-8 h-8 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                            <svg class="w-4 h-4 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <p>
+                            <span class="font-semibold text-sky-700">In attesa del completamento del gioco...</span>
+                            Non è possibile saltare l'attività: la pagina ascolta il segnale automatico di completamento inviato da LearningApps.
+                            <span class="text-slate-400"> (Nota tecnica: per sicurezza dei browser sui domini esterni, il riconoscimento automatico funziona solo se l'app LearningApps invia l'evento <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">postMessage</code>.)</span>
+                        </p>
+                    </div>
+
+                    <!-- Box risultato "Great!" + Password -->
+                    <div id="password-reveal-box" class="hidden mt-4 w-full max-w-md bg-white rounded-2xl p-5 border-2 border-sky-200 shadow-sm animate-panel">
+                        <p class="font-friendly text-2xl font-bold text-sky-600 mb-1">Great! 🌟</p>
+                        <p id="password-reveal-text" class="text-sm text-slate-600 mb-3">
+                            Ecco la password segreta per sbloccare la cartella successiva:
+                        </p>
+                        <div id="password-value-wrapper" class="flex items-center justify-center gap-2">
+                            <span id="revealed-password" class="px-5 py-2 rounded-xl bg-sky-50 border border-sky-200 font-mono text-xl font-bold tracking-widest text-sky-700 select-all">
+                                RAINBOW
+                            </span>
+                            <button id="copy-password-btn" title="Copia password" class="p-2.5 rounded-xl bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-700 transition-colors cursor-pointer">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <p id="copy-feedback" class="text-xs text-sky-600 font-medium mt-2 h-4"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Pulsante Download report in basso al centro -->
+        <div class="mt-10 flex flex-col items-center justify-center gap-2">
+            <button id="download-report-btn" type="button" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm sm:text-base shadow-md transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Download report
+            </button>
+            <p id="report-status" class="text-xs text-slate-500 h-4"></p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-14 text-center text-xs text-slate-400">
+            Let’s learn new words! &bull; Buon divertimento con le parole in inglese.
+        </footer>
+    </div>
+
+
+    <!-- Modale Area docente -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+        <div class="bg-white rounded-3xl max-w-lg w-full border border-sky-100 shadow-2xl overflow-hidden animate-panel">
+            <div class="flex items-center justify-between px-6 py-4 bg-sky-50 border-b border-sky-100">
+                <h2 id="teacher-modal-title" class="font-friendly text-xl font-bold text-slate-800">Area docente</h2>
+                <button id="close-teacher-modal-btn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-white hover:text-slate-800 cursor-pointer" aria-label="Chiudi">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6">
+                <!-- Step 1: Login -->
+                <form id="teacher-login-form" class="space-y-4">
+                    <p class="text-sm text-slate-600">
+                        Inserisci la password docente per impostare la durata del timer di ciascuna cartella.
+                    </p>
+                    <div>
+                        <label for="teacher-password-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+                            Password
+                        </label>
+                        <input
+                            id="teacher-password-input"
+                            type="password"
+                            autocomplete="off"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sky-400"
+                            required
+                        />
+                    </div>
+                    <p id="teacher-login-error" class="text-xs text-rose-500 font-medium h-4"></p>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancel-teacher-login-btn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-sm font-semibold hover:bg-slate-50 cursor-pointer">
+                            Annulla
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold cursor-pointer">
+                            Accedi
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Step 2: Impostazioni timer per cartella -->
+                <div id="teacher-settings-panel" class="hidden space-y-5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-600">
+                            Imposta una durata massima (in minuti, <span class="font-semibold">0</span> = nessun limite) per ogni cartella:
+                        </p>
+                        <button id="teacher-logout-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-rose-600 cursor-pointer">
+                            Esci
+                        </button>
+                    </div>
+
+                    <div class="space-y-3" id="teacher-durations-list">
+                        <!-- Generato via JS -->
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <button id="reset-session-btn" type="button" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold cursor-pointer">
+                            Azzera tempi ed errori
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <span id="teacher-save-feedback" class="text-xs text-emerald-600 font-semibold"></span>
+                            <button id="save-teacher-settings-btn" type="button" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold cursor-pointer">
+                                Salva durate
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONFIGURAZIONE INSEGNANTE
+         * Puoi modificare facilmente le password o gli URL delle app qui sotto.
+         * Le password sono case-insensitive (non importa maiuscolo/minuscolo).
+         */
+        const APP_CONFIG = {
+            passwords: {
+                1: "RAINBOW", // Password mostrata al termine di "Colorful!" (sblocca "Delicious!")
+                2: "PICNIC"   // Password mostrata al termine di "Delicious!" (sblocca "Smart!")
+                // Nessuna password richiesta dopo la 3a cartella ("Smart!")
+            },
+            folders: [
+                {
+                    id: 1,
+                    title: "Colorful!",
+                    subtitle: "colors",
+                    iframeSrc: "https://learningapps.org/watch?v=pwxcrq8zt26",
+                    iconSvg: `
+                        <!-- Tavolozza di colori -->
+                        <svg class="w-24 h-24 drop-shadow-sm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M50 14C28.5 14 12 29.8 12 49.5C12 69.2 28.5 85 50 85C56.6 85 61 81.2 61 76.2C61 73.7 59.8 71.6 58.6 70.1C57.4 68.6 56.5 67 56.5 65C56.5 60.8 60.2 57.5 65 57.5H72C82 57.5 88 50.8 88 42C88 26.5 71 14 50 14Z" fill="#FDE68A" stroke="#D97706" stroke-width="3.5"/>
+                            <circle cx="33" cy="40" r="6.5" fill="#EF4444"/>
+                            <circle cx="48" cy="28" r="6.5" fill="#3B82F6"/>
+                            <circle cx="66" cy="33" r="6.5" fill="#22C55E"/>
+                            <circle cx="71" cy="47" r="5.5" fill="#A855F7"/>
+                            <circle cx="31" cy="58" r="6.5" fill="#F97316"/>
+                            <circle cx="46" cy="70" r="5.5" fill="#FFFFFF" stroke="#D97706" stroke-width="2.5"/>
+                        </svg>
+                    `
+                },
+                {
+                    id: 2,
+                    title: "Delicious!",
+                    subtitle: "vegetables",
+                    iframeSrc: "https://learningapps.org/watch?v=p47kjj44c26",
+                    iconSvg: `
+                        <!-- Cestino da picnic con verdure -->
+                        <svg class="w-24 h-24 drop-shadow-sm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Manico cestino -->
+                            <path d="M28 50C28 28 72 28 72 50" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Broccoli -->
+                            <circle cx="38" cy="47" r="8" fill="#16A34A"/>
+                            <circle cx="45" cy="44" r="7" fill="#22C55E"/>
+                            <rect x="39" y="50" width="5" height="7" rx="2" fill="#86EFAC"/>
+                            <!-- Carota -->
+                            <path d="M55 38 L66 56 L58 58 Z" fill="#F97316" stroke="#EA580C" stroke-width="1.5"/>
+                            <path d="M54 37 C52 33 50 32 48 34 M55 36 C56 31 58 31 60 33" stroke="#16A34A" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Pomodoro -->
+                            <circle cx="52" cy="51" r="7.5" fill="#EF4444"/>
+                            <path d="M52 43 V46 M49 44 L55 44" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Lattuga -->
+                            <path d="M24 53 C28 45 36 45 40 53 Z" fill="#4ADE80"/>
+                            <!-- Corpo cestino -->
+                            <path d="M18 52 H82 L75 82 C74 85 71 87 68 87 H32 C29 87 26 85 25 82 L18 52Z" fill="#D97706" stroke="#92400E" stroke-width="3"/>
+                            <!-- Bordo e intreccio -->
+                            <rect x="15" y="49" width="70" height="7" rx="3.5" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+                            <line x1="22" y1="65" x2="78" y2="65" stroke="#92400E" stroke-width="2.5"/>
+                            <line x1="25" y1="76" x2="75" y2="76" stroke="#92400E" stroke-width="2.5"/>
+                            <line x1="36" y1="56" x2="36" y2="87" stroke="#92400E" stroke-width="2"/>
+                            <line x1="50" y1="56" x2="50" y2="87" stroke="#92400E" stroke-width="2"/>
+                            <line x1="64" y1="56" x2="64" y2="87" stroke="#92400E" stroke-width="2"/>
+                        </svg>
+                    `
+                },
+                {
+                    id: 3,
+                    title: "Smart!",
+                    subtitle: "school",
+                    iframeSrc: "https://learningapps.org/watch?v=pa7j7qtfj26",
+                    iconSvg: `
+                        <!-- Bambino con zaino e libro -->
+                        <svg class="w-24 h-24 drop-shadow-sm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Zaino dietro -->
+                            <rect x="24" y="48" width="16" height="28" rx="6" fill="#0284C7" stroke="#0C4A6E" stroke-width="2.5"/>
+                            <rect x="27" y="57" width="10" height="12" rx="3" fill="#38BDF8"/>
+                            <!-- Corpo/maglietta -->
+                            <path d="M35 84 V60 C35 53 41 49 48 49 H56 C63 49 69 53 69 60 V84 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.5"/>
+                            <!-- Testa -->
+                            <circle cx="52" cy="34" r="15" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+                            <!-- Capelli -->
+                            <path d="M37 33 C37 21 67 21 67 33 C63 27 42 27 37 33Z" fill="#78350F"/>
+                            <!-- Occhi e sorriso -->
+                            <circle cx="47" cy="34" r="2" fill="#1E293B"/>
+                            <circle cx="57" cy="34" r="2" fill="#1E293B"/>
+                            <path d="M47 40 C50 43 54 43 57 40" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
+                            <!-- Libro aperto -->
+                            <rect x="52" y="58" width="24" height="18" rx="3" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5"/>
+                            <line x1="64" y1="58" x2="64" y2="76" stroke="#0284C7" stroke-width="2"/>
+                            <line x1="56" y1="63" x2="61" y2="63" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="67" y1="63" x2="72" y2="63" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="56" y1="68" x2="61" y2="68" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="67" y1="68" x2="72" y2="68" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    `
+                }
+            ]
+        };
+
+        // Stato dell'applicazione
+        const state = {
+            unlocked: { 1: true, 2: false, 3: false },
+            completed: { 1: false, 2: false, 3: false },
+            activeFolderId: null,
+            justUnlockedId: null
+        };
+
+        // Riferimenti DOM
+        const foldersGrid = document.querySelector('#folders-section > div');
+        const appViewer = document.getElementById('app-viewer');
+        const viewerNumber = document.getElementById('viewer-number');
+        const viewerTitle = document.getElementById('viewer-title');
+        const iframeContainer = document.getElementById('iframe-container');
+        const closeFolderBtn = document.getElementById('close-folder-btn');
+        const waitingStatus = document.getElementById('waiting-status');
+        const passwordRevealBox = document.getElementById('password-reveal-box');
+        const passwordRevealText = document.getElementById('password-reveal-text');
+        const passwordValueWrapper = document.getElementById('password-value-wrapper');
+        const revealedPassword = document.getElementById('revealed-password');
+        const copyPasswordBtn = document.getElementById('copy-password-btn');
+        const copyFeedback = document.getElementById('copy-feedback');
+        const progressBar = document.getElementById('progress-bar');
+        const progressLabel = document.getElementById('progress-label');
+        const finalCongrats = document.getElementById('final-congrats');
+
+        /**
+         * Aggiorna la barra di avanzamento e mostra il messaggio finale se 3/3.
+         */
+        function updateProgress() {
+            const count = Object.values(state.completed).filter(Boolean).length;
+            const percent = Math.round((count / APP_CONFIG.folders.length) * 100);
+            progressBar.style.width = `${percent}%`;
+            progressLabel.textContent = `${count}/${APP_CONFIG.folders.length} completate`;
+
+            if (count === APP_CONFIG.folders.length && state.activeFolderId === null) {
+                finalCongrats.classList.remove('hidden');
+            } else {
+                finalCongrats.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Renderizza le 3 cartelle con le illustrazioni personalizzate e lo stato corrente.
+         */
+        function renderFolders() {
+            foldersGrid.innerHTML = '';
+
+            APP_CONFIG.folders.forEach(folder => {
+                const isUnlocked = state.unlocked[folder.id];
+                const isCompleted = state.completed[folder.id];
+                const card = document.createElement('div');
+
+                const animClass = state.justUnlockedId === folder.id ? 'animate-unlock' : '';
+                card.className = `relative flex flex-col justify-between bg-white rounded-3xl p-6 border-2 transition-all duration-300 shadow-sm ${animClass} ${
+                    isCompleted
+                        ? 'border-sky-300 bg-sky-50/40'
+                        : isUnlocked
+                            ? 'border-sky-200 hover:border-sky-400 hover:shadow-md hover:-translate-y-1 cursor-pointer'
+                            : 'border-slate-200/80 bg-slate-50/70'
+                }`;
+
+                // Badge in alto a destra
+                let badgeHtml = '';
+                if (isCompleted) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-500 text-white text-xs font-semibold shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        Completata
+                    </span>`;
+                } else if (isUnlocked) {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-semibold">
+                        Sbloccata
+                    </span>`;
+                } else {
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-500 text-xs font-semibold">
+                        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                        Bloccata
+                    </span>`;
+                }
+
+                // Icona personalizzata con overlay lucchetto se bloccata
+                const folderIconHtml = `
+                    <div class="relative w-24 h-24 mx-auto my-2 flex items-center justify-center ${!isUnlocked ? 'opacity-55 grayscale-[35%]' : ''}">
+                        ${folder.iconSvg}
+                        ${!isUnlocked
+                            ? `<div class="absolute inset-0 flex items-center justify-center">
+                                   <div class="w-10 h-10 rounded-full bg-white/95 shadow-md border border-slate-200 flex items-center justify-center text-slate-500">
+                                       <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/></svg>
+                                   </div>
+                               </div>`
+                            : ''
+                        }
+                    </div>
+                `;
+
+                // Sezione inferiore (pulsante Apri oppure form Password)
+                let footerHtml = '';
+                if (isUnlocked) {
+                    footerHtml = `
+                        <button data-open-id="${folder.id}" class="open-btn w-full mt-4 py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-sm transition-colors shadow-sm cursor-pointer">
+                            ${isCompleted ? 'Riapri cartella' : 'Apri cartella'}
+                        </button>
+                    `;
+                } else {
+                    const prevFolder = APP_CONFIG.folders.find(f => f.id === folder.id - 1);
+                    footerHtml = `
+                        <form data-unlock-id="${folder.id}" class="unlock-form mt-4 space-y-2">
+                            <label class="block text-xs text-slate-500 font-medium text-center">
+                                Password di "${prevFolder.title}":
+                            </label>
+                            <div class="flex gap-2">
+                                <input
+                                    type="text"
+                                    placeholder="Inserisci..."
+                                    autocomplete="off"
+                                    class="pw-input flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-center font-mono uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400"
+                                    required
+                                />
+                                <button type="submit" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition-colors cursor-pointer shrink-0">
+                                    Sblocca
+                                </button>
+                            </div>
+                            <p class="pw-error text-xs text-rose-500 font-medium text-center h-4"></p>
+                        </form>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-friendly text-sm font-semibold text-slate-400">#${folder.id}</span>
+                            ${badgeHtml}
+                        </div>
+                        ${folderIconHtml}
+                        <div class="text-center">
+                            <h3 class="font-friendly text-2xl font-bold ${isUnlocked ? 'text-slate-800' : 'text-slate-400'}">${folder.title}</h3>
+                            <p class="text-sm ${isUnlocked ? 'text-slate-500' : 'text-slate-400'}">${folder.subtitle}</p>
+                        </div>
+                    </div>
+                    ${footerHtml}
+                `;
+
+                if (isUnlocked) {
+                    card.addEventListener('click', (e) => {
+                        if (!e.target.closest('input') && !e.target.closest('form')) {
+                            openFolder(folder.id);
+                        }
+                    });
+                }
+
+                foldersGrid.appendChild(card);
+            });
+
+            state.justUnlockedId = null;
+
+            // Collega eventi dei form di sblocco
+            document.querySelectorAll('.unlock-form').forEach(form => {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const folderId = Number(form.dataset.unlockId);
+                    const requiredPw = APP_CONFIG.passwords[folderId - 1].trim().toUpperCase();
+                    const input = form.querySelector('.pw-input');
+                    const errorEl = form.querySelector('.pw-error');
+                    const enteredPw = input.value.trim().toUpperCase();
+
+                    if (enteredPw === requiredPw) {
+                        state.unlocked[folderId] = true;
+                        state.justUnlockedId = folderId;
+                        renderFolders();
+                    } else {
+                        errorEl.textContent = "Password errata, riprova!";
+                        input.classList.remove('animate-shake');
+                        void input.offsetWidth;
+                        input.classList.add('animate-shake', 'border-rose-300');
+                        input.focus();
+                    }
+                });
+            });
+        }
+
+        /**
+         * Apre la cartella selezionata e carica l'iframe dell'app LearningApps.
+         */
+        function openFolder(folderId) {
+            const folder = APP_CONFIG.folders.find(f => f.id === folderId);
+            if (!folder || !state.unlocked[folderId]) return;
+
+            state.activeFolderId = folderId;
+            viewerNumber.textContent = folder.id;
+            viewerTitle.textContent = folder.title;
+
+            iframeContainer.innerHTML = `<iframe src="${folder.iframeSrc}" style="border:0px;width:100%;height:500px" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>`;
+
+            copyFeedback.textContent = '';
+            if (state.completed[folderId]) {
+                showPasswordBox(folderId);
+            } else {
+                passwordRevealBox.classList.add('hidden');
+                waitingStatus.classList.remove('hidden');
+            }
+
+            document.getElementById('folders-section').classList.add('hidden');
+            finalCongrats.classList.add('hidden');
+            appViewer.classList.remove('hidden');
+            appViewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        /**
+         * Mostra il messaggio "Great!" e la password (solo per Cartella 1 e 2).
+         */
+        function showPasswordBox(folderId) {
+            waitingStatus.classList.add('hidden');
+            const pw = APP_CONFIG.passwords[folderId];
+
+            if (pw) {
+                const nextFolder = APP_CONFIG.folders.find(f => f.id === folderId + 1);
+                passwordRevealText.textContent = `Ecco la password per sbloccare "${nextFolder.title}":`;
+                revealedPassword.textContent = pw;
+                passwordValueWrapper.classList.remove('hidden');
+            } else {
+                passwordRevealText.textContent = "Complimenti! Hai completato l'ultima attività.";
+                passwordValueWrapper.classList.add('hidden');
+            }
+
+            passwordRevealBox.classList.remove('hidden');
+        }
+
+        /**
+         * Chiude la cartella attiva e torna alla schermata principale delle cartelle.
+         */
+        function closeFolder() {
+            state.activeFolderId = null;
+            iframeContainer.innerHTML = '';
+            appViewer.classList.add('hidden');
+            document.getElementById('folders-section').classList.remove('hidden');
+            renderFolders();
+            updateProgress();
+        }
+
+        // Ascolta i messaggi postMessage provenienti da LearningApps
+        window.addEventListener('message', (event) => {
+            if (!state.activeFolderId) return;
+            if (!event.origin || !event.origin.includes('learningapps.org')) return;
+
+            const payload = typeof event.data === 'string'
+                ? event.data.toLowerCase()
+                : JSON.stringify(event.data || {}).toLowerCase();
+
+            const isSolved =
+                payload.includes('solved') ||
+                payload.includes('completed') ||
+                payload.includes('appsolved') ||
+                (event.data && (event.data.solved === true || event.data.completed === true || event.data.appSolved === true));
+
+            if (isSolved && !state.completed[state.activeFolderId]) {
+                state.completed[state.activeFolderId] = true;
+                showPasswordBox(state.activeFolderId);
+                updateProgress();
+            }
+        });
+
+        closeFolderBtn.addEventListener('click', closeFolder);
+
+        // Copia password negli appunti (compatibile con iframe)
+        copyPasswordBtn.addEventListener('click', () => {
+            const text = revealedPassword.textContent.trim();
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                copyFeedback.textContent = 'Password copiata!';
+            } catch (err) {
+                copyFeedback.textContent = 'Seleziona la password e copiala manualmente.';
+            }
+            document.body.removeChild(tempInput);
+            setTimeout(() => { copyFeedback.textContent = ''; }, 2500);
+        });
+
+
+        // ============================================================
+        // ESTENSIONI: TIMER, AREA DOCENTE, ERRORI & REPORT WORD (.DOCX)
+        // ============================================================
+        const TEACHER_PASSWORD = "Doc2026";
+
+        const sessionMetrics = {
+            elapsedSeconds: { 1: 0, 2: 0, 3: 0 },
+            errorsByApp: { 1: 0, 2: 0, 3: 0 },
+            timerLimitsMinutes: { 1: 0, 2: 0, 3: 0 }, // 0 = illimitato
+            timerInterval: null,
+            activeStartTs: null,
+            teacherAuthenticated: false
+        };
+
+        const timerDot = document.getElementById("timer-dot");
+        const timerDisplay = document.getElementById("timer-display");
+        const timerModeBadge = document.getElementById("timer-mode-badge");
+        const reportStatus = document.getElementById("report-status");
+
+        function formatSeconds(totalSec) {
+            const sec = Math.max(0, Math.floor(totalSec));
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        }
+
+        function updateTimerDisplay() {
+            const activeId = state.activeFolderId;
+            if (!activeId) {
+                timerDisplay.textContent = "00:00";
+                timerModeBadge.textContent = "In attesa";
+                timerDot.className = "w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0";
+                return;
+            }
+
+            const elapsed = sessionMetrics.elapsedSeconds[activeId] || 0;
+            const limitMin = Number(sessionMetrics.timerLimitsMinutes[activeId] || 0);
+
+            timerDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0";
+            if (limitMin > 0) {
+                const remaining = Math.max(0, limitMin * 60 - elapsed);
+                timerDisplay.textContent = formatSeconds(remaining);
+                timerModeBadge.textContent = `Cartella ${activeId} (conto alla rovescia)`;
+            } else {
+                timerDisplay.textContent = formatSeconds(elapsed);
+                timerModeBadge.textContent = `Cartella ${activeId} (attivo)`;
+            }
+        }
+
+        function startFolderTimer(folderId) {
+            stopFolderTimer();
+            sessionMetrics.activeStartTs = Date.now();
+            updateTimerDisplay();
+
+            sessionMetrics.timerInterval = setInterval(() => {
+                if (!state.activeFolderId) return;
+                sessionMetrics.elapsedSeconds[folderId] = (sessionMetrics.elapsedSeconds[folderId] || 0) + 1;
+                updateTimerDisplay();
+
+                const limitMin = Number(sessionMetrics.timerLimitsMinutes[folderId] || 0);
+                if (limitMin > 0 && sessionMetrics.elapsedSeconds[folderId] >= limitMin * 60) {
+                    stopFolderTimer();
+                    timerModeBadge.textContent = `Tempo scaduto (Cartella ${folderId})`;
+                    timerDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0";
+                }
+            }, 1000);
+        }
+
+        function stopFolderTimer() {
+            if (sessionMetrics.timerInterval) {
+                clearInterval(sessionMetrics.timerInterval);
+                sessionMetrics.timerInterval = null;
+            }
+            sessionMetrics.activeStartTs = null;
+            updateTimerDisplay();
+        }
+
+        // Hook su openFolder e closeFolder senza perdere la logica originale
+        const _origOpenFolder = openFolder;
+        openFolder = function(folderId) {
+            _origOpenFolder(folderId);
+            if (state.activeFolderId === folderId) {
+                startFolderTimer(folderId);
+            }
+        };
+
+        const _origCloseFolder = closeFolder;
+        closeFolder = function() {
+            stopFolderTimer();
+            _origCloseFolder();
+        };
+
+        // Tracciamento errori nelle password di sblocco cartella (tentativi errati)
+        document.addEventListener("submit", (e) => {
+            const form = e.target.closest(".unlock-form");
+            if (!form) return;
+            const folderId = Number(form.dataset.unlockId);
+            const requiredPw = (APP_CONFIG.passwords[folderId - 1] || "").trim().toUpperCase();
+            const input = form.querySelector(".pw-input");
+            if (!input) return;
+            const enteredPw = input.value.trim().toUpperCase();
+            if (enteredPw && enteredPw !== requiredPw) {
+                // L'errore appartiene all'app/cartella precedente che ha fornito la password
+                const sourceFolderId = folderId - 1;
+                if (sessionMetrics.errorsByApp[sourceFolderId] !== undefined) {
+                    sessionMetrics.errorsByApp[sourceFolderId] += 1;
+                }
+            }
+        }, true);
+
+        // Ascolta eventuali notifiche di errore inviate via postMessage da LearningApps
+        window.addEventListener("message", (event) => {
+            if (!state.activeFolderId) return;
+            if (!event.origin || !event.origin.includes("learningapps.org")) return;
+            const data = event.data;
+            if (data && typeof data === "object") {
+                if (typeof data.errors === "number") {
+                    sessionMetrics.errorsByApp[state.activeFolderId] = data.errors;
+                } else if (data.error === true || data.type === "error" || data.event === "error") {
+                    sessionMetrics.errorsByApp[state.activeFolderId] = (sessionMetrics.errorsByApp[state.activeFolderId] || 0) + 1;
+                }
+            }
+        });
+
+        // Area docente: Modale & Password Doc2026
+        const teacherModal = document.getElementById("teacher-modal");
+        const teacherAreaBtn = document.getElementById("teacher-area-btn");
+        const closeTeacherModalBtn = document.getElementById("close-teacher-modal-btn");
+        const cancelTeacherLoginBtn = document.getElementById("cancel-teacher-login-btn");
+        const teacherLoginForm = document.getElementById("teacher-login-form");
+        const teacherPasswordInput = document.getElementById("teacher-password-input");
+        const teacherLoginError = document.getElementById("teacher-login-error");
+        const teacherSettingsPanel = document.getElementById("teacher-settings-panel");
+        const teacherDurationsList = document.getElementById("teacher-durations-list");
+        const saveTeacherSettingsBtn = document.getElementById("save-teacher-settings-btn");
+        const teacherSaveFeedback = document.getElementById("teacher-save-feedback");
+        const teacherLogoutBtn = document.getElementById("teacher-logout-btn");
+        const resetSessionBtn = document.getElementById("reset-session-btn");
+
+        function renderTeacherDurationsForm() {
+            teacherDurationsList.innerHTML = "";
+            APP_CONFIG.folders.forEach(folder => {
+                const currentVal = sessionMetrics.timerLimitsMinutes[folder.id] || 0;
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200";
+                row.innerHTML = `
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800">Cartella ${folder.id}: ${folder.title}</p>
+                        <p class="text-xs text-slate-500">App: ${folder.subtitle}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input
+                            type="number"
+                            min="0"
+                            max="180"
+                            step="1"
+                            data-limit-folder="${folder.id}"
+                            value="${currentVal}"
+                            class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-center font-mono"
+                        />
+                        <span class="text-xs text-slate-500">min</span>
+                    </div>
+                `;
+                teacherDurationsList.appendChild(row);
+            });
+        }
+
+        function openTeacherModal() {
+            teacherSaveFeedback.textContent = "";
+            teacherLoginError.textContent = "";
+            if (sessionMetrics.teacherAuthenticated) {
+                teacherLoginForm.classList.add("hidden");
+                teacherSettingsPanel.classList.remove("hidden");
+                renderTeacherDurationsForm();
+            } else {
+                teacherSettingsPanel.classList.add("hidden");
+                teacherLoginForm.classList.remove("hidden");
+                teacherPasswordInput.value = "";
+            }
+            teacherModal.classList.remove("hidden");
+            if (!sessionMetrics.teacherAuthenticated) {
+                setTimeout(() => teacherPasswordInput.focus(), 50);
+            }
+        }
+
+        function closeTeacherModal() {
+            teacherModal.classList.add("hidden");
+        }
+
+        teacherAreaBtn.addEventListener("click", openTeacherModal);
+        closeTeacherModalBtn.addEventListener("click", closeTeacherModal);
+        cancelTeacherLoginBtn.addEventListener("click", closeTeacherModal);
+        teacherModal.addEventListener("click", (e) => {
+            if (e.target === teacherModal) closeTeacherModal();
+        });
+
+        teacherLoginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (teacherPasswordInput.value === TEACHER_PASSWORD) {
+                sessionMetrics.teacherAuthenticated = true;
+                teacherLoginError.textContent = "";
+                teacherLoginForm.classList.add("hidden");
+                teacherSettingsPanel.classList.remove("hidden");
+                renderTeacherDurationsForm();
+            } else {
+                teacherLoginError.textContent = "Password non valida.";
+                teacherPasswordInput.classList.remove("animate-shake");
+                void teacherPasswordInput.offsetWidth;
+                teacherPasswordInput.classList.add("animate-shake", "border-rose-300");
+            }
+        });
+
+        saveTeacherSettingsBtn.addEventListener("click", () => {
+            teacherDurationsList.querySelectorAll("input[data-limit-folder]").forEach(inp => {
+                const fid = Number(inp.dataset.limitFolder);
+                const val = Math.max(0, Math.min(180, parseInt(inp.value, 10) || 0));
+                sessionMetrics.timerLimitsMinutes[fid] = val;
+            });
+            teacherSaveFeedback.textContent = "Durate salvate!";
+            updateTimerDisplay();
+            setTimeout(() => { teacherSaveFeedback.textContent = ""; }, 2500);
+        });
+
+        teacherLogoutBtn.addEventListener("click", () => {
+            sessionMetrics.teacherAuthenticated = false;
+            teacherSettingsPanel.classList.add("hidden");
+            teacherLoginForm.classList.remove("hidden");
+            teacherPasswordInput.value = "";
+        });
+
+        resetSessionBtn.addEventListener("click", () => {
+            sessionMetrics.elapsedSeconds = { 1: 0, 2: 0, 3: 0 };
+            sessionMetrics.errorsByApp = { 1: 0, 2: 0, 3: 0 };
+            updateTimerDisplay();
+            teacherSaveFeedback.textContent = "Tempi ed errori azzerati.";
+            setTimeout(() => { teacherSaveFeedback.textContent = ""; }, 2500);
+        });
+
+        // ============================================================
+        // GENERAZIONE FILE WORD (.DOCX) SENZA DIPENDENZE ESTERNE (ZIP + XML)
+        // ============================================================
+        function crc32(bytes) {
+            let crc = 0 ^ (-1);
+            for (let i = 0; i < bytes.length; i++) {
+                crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xff];
+            }
+            return (crc ^ (-1)) >>> 0;
+        }
+        const CRC_TABLE = (() => {
+            const t = new Uint32Array(256);
+            for (let n = 0; n < 256; n++) {
+                let c = n;
+                for (let k = 0; k < 8; k++) {
+                    c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+                }
+                t[n] = c;
+            }
+            return t;
+        })();
+
+        function buildZip(files) {
+            const encoder = new TextEncoder();
+            const localParts = [];
+            const centralParts = [];
+            let offset = 0;
+
+            for (const file of files) {
+                const nameBytes = encoder.encode(file.name);
+                const dataBytes = typeof file.content === "string" ? encoder.encode(file.content) : file.content;
+                const crc = crc32(dataBytes);
+
+                const localHeader = new Uint8Array(30 + nameBytes.length);
+                const lv = new DataView(localHeader.buffer);
+                lv.setUint32(0, 0x04034b50, true);
+                lv.setUint16(4, 20, true);
+                lv.setUint16(6, 0x0800, true); // UTF-8
+                lv.setUint16(8, 0, true); // store
+                lv.setUint16(10, 0, true);
+                lv.setUint16(12, 0, true);
+                lv.setUint32(14, crc, true);
+                lv.setUint32(18, dataBytes.length, true);
+                lv.setUint32(22, dataBytes.length, true);
+                lv.setUint16(26, nameBytes.length, true);
+                lv.setUint16(28, 0, true);
+                localHeader.set(nameBytes, 30);
+
+                localParts.push(localHeader, dataBytes);
+
+                const centralHeader = new Uint8Array(46 + nameBytes.length);
+                const cv = new DataView(centralHeader.buffer);
+                cv.setUint32(0, 0x02014b50, true);
+                cv.setUint16(4, 20, true);
+                cv.setUint16(6, 20, true);
+                cv.setUint16(8, 0x0800, true);
+                cv.setUint16(10, 0, true);
+                cv.setUint16(12, 0, true);
+                cv.setUint16(14, 0, true);
+                cv.setUint32(16, crc, true);
+                cv.setUint32(20, dataBytes.length, true);
+                cv.setUint32(24, dataBytes.length, true);
+                cv.setUint16(28, nameBytes.length, true);
+                cv.setUint16(30, 0, true);
+                cv.setUint16(32, 0, true);
+                cv.setUint16(34, 0, true);
+                cv.setUint16(36, 0, true);
+                cv.setUint32(38, 0, true);
+                cv.setUint32(42, offset, true);
+                centralHeader.set(nameBytes, 46);
+
+                centralParts.push(centralHeader);
+                offset += localHeader.length + dataBytes.length;
+            }
+
+            const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+            const eocd = new Uint8Array(22);
+            const ev = new DataView(eocd.buffer);
+            ev.setUint32(0, 0x06054b50, true);
+            ev.setUint16(4, 0, true);
+            ev.setUint16(6, 0, true);
+            ev.setUint16(8, files.length, true);
+            ev.setUint16(10, files.length, true);
+            ev.setUint32(12, centralSize, true);
+            ev.setUint32(16, offset, true);
+            ev.setUint16(20, 0, true);
+
+            const totalSize = offset + centralSize + eocd.length;
+            const out = new Uint8Array(totalSize);
+            let pos = 0;
+            for (const p of localParts) { out.set(p, pos); pos += p.length; }
+            for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+            out.set(eocd, pos);
+            return out;
+        }
+
+        function xmlEscape(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&apos;");
+        }
+
+        function makeDocxParagraph(text, opts = {}) {
+            const bold = opts.bold ? "<w:b/>" : "";
+            const size = opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : "";
+            const color = opts.color ? `<w:color w:val="${opts.color}"/>` : "";
+            const spacing = opts.spacingAfter !== undefined ? `<w:spacing w:after="${opts.spacingAfter}"/>` : "";
+            return `<w:p><w:pPr>${spacing}</w:pPr><w:r><w:rPr>${bold}${size}${color}</w:rPr><w:t xml:space="preserve">${xmlEscape(text)}</w:t></w:r></w:p>`;
+        }
+
+        function makeDocxRow(cells, isHeader = false) {
+            const tcXml = cells.map(c => {
+                const shading = isHeader ? `<w:shd w:val="clear" w:color="auto" w:fill="E0F2FE"/>` : "";
+                const bold = isHeader ? "<w:b/>" : "";
+                return `<w:tc><w:tcPr><w:tcBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/><w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/></w:tcBorders>${shading}</w:tcPr><w:p><w:r><w:rPr>${bold}<w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xmlEscape(c)}</w:t></w:r></w:p></w:tc>`;
+            }).join("");
+            return `<w:tr>${tcXml}</w:tr>`;
+        }
+
+        document.getElementById("download-report-btn").addEventListener("click", () => {
+            const nameSurname = document.getElementById("input-name-surname").value.trim() || "(Non compilato)";
+            const studentClass = document.getElementById("input-class").value.trim() || "(Non compilato)";
+            const dateVal = document.getElementById("input-date").value.trim() || "(Non compilata)";
+
+            // Se una cartella è aperta, includiamo i secondi correnti fino ad ora
+            const activeId = state.activeFolderId;
+            const currentElapsed = { ...sessionMetrics.elapsedSeconds };
+            if (activeId && sessionMetrics.activeStartTs) {
+                // già incrementato dal setInterval
+            }
+
+            const rowsXml = [
+                makeDocxRow(["Cartella", "App", "Tempo impiegato", "Errori commessi", "Stato"], true)
+            ];
+
+            APP_CONFIG.folders.forEach(folder => {
+                const sec = currentElapsed[folder.id] || 0;
+                const err = sessionMetrics.errorsByApp[folder.id] || 0;
+                const status = state.completed[folder.id] ? "Completata" : (state.unlocked[folder.id] ? "In corso / Sbloccata" : "Bloccata");
+                rowsXml.push(makeDocxRow([
+                    `${folder.id}. ${folder.title}`,
+                    folder.subtitle,
+                    formatSeconds(sec),
+                    String(err),
+                    status
+                ], false));
+            });
+
+            const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${makeDocxParagraph("Report Attività — Let’s learn new words!", { bold: true, size: 32, color: "0284C7", spacingAfter: 200 })}
+    ${makeDocxParagraph("Dati studente", { bold: true, size: 24, color: "0F172A", spacingAfter: 100 })}
+    ${makeDocxParagraph("NAME AND SURNAME: " + nameSurname, { size: 22, spacingAfter: 60 })}
+    ${makeDocxParagraph("CLASS: " + studentClass, { size: 22, spacingAfter: 60 })}
+    ${makeDocxParagraph("DATE: " + dateVal, { size: 22, spacingAfter: 220 })}
+    ${makeDocxParagraph("Riepilogo cartelle, tempi ed errori", { bold: true, size: 24, color: "0F172A", spacingAfter: 120 })}
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:w="9000" w:type="dxa"/>
+      </w:tblPr>
+      ${rowsXml.join("")}
+    </w:tbl>
+  </w:body>
+</w:document>`;
+
+            const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+            const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+            const zipBytes = buildZip([
+                { name: "[Content_Types].xml", content: contentTypesXml },
+                { name: "_rels/.rels", content: relsXml },
+                { name: "word/document.xml", content: documentXml }
+            ]);
+
+            const blob = new Blob([zipBytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const safeName = nameSurname.replace(/[^a-zA-Z0-9_-]+/g, "_") || "report";
+            a.href = url;
+            a.download = `report_${safeName}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            reportStatus.textContent = "Report Word (.docx) scaricato!";
+            setTimeout(() => { reportStatus.textContent = ""; }, 3000);
+        });
+
+        // Avvio iniziale
+        renderFolders();
+        updateProgress();
+    </script>
+</body>
+</html>
